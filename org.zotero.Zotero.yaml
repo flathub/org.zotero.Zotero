@@ -75,8 +75,8 @@ modules:
     buildsystem: simple
     sources:
       - type: archive
-        url: https://download.zotero.org/client/release/10.0.11/Zotero-10.0.11_linux-x86_64.tar.xz
-        sha512: 060d544c2d7ee551805b0d0556871af923aa985f5a8628eb2c8bb8eaede9e65521b7ba86f720d565e059d54e2ea79c7dbed8ba503390d57cd7bffb86ca331c73
+        url: https://download.zotero.org/client/release/11.0/Zotero-11.0_linux-x86_64.tar.xz
+        sha512: d4c06b25a01a046a000bdbfeef7e6b8fa09bdddc5c14c32a4a78f9140621d65f9b826f7c8b9d400fddd7239a4c4a8599446556863af8a69ef365fa8cffe66b6e
         only-arches:
           - x86_64
         x-checker-data:
@@ -84,8 +84,8 @@ modules:
           url: https://www.zotero.org/download/client/dl?channel=release&platform=linux-x86_64
           pattern: https://download.zotero.org/client/release/[0-9.]+/Zotero-([0-9.]+)_linux-x86_64.tar.xz
       - type: archive
-        url: https://download.zotero.org/client/release/10.0.11/Zotero-10.0.11_linux-arm64.tar.xz
-        sha512: 804779a60cb7f449718c4d3cfb2662eedae41ce6d009b1b1aceddd693ec76c1fb223d19bc7fcc549a1c790ad294ae10464229ba650d2078b6d5be7083aaee43b
+        url: https://download.zotero.org/client/release/11.0/Zotero-11.0_linux-arm64.tar.xz
+        sha512: c35e5b56fa3678ac9700a522616c778e34e4ad78f5184b98bd4a493aa67659cf003593d783ef1c3c8ba37f636ab80bd0ef92ff245874316f62829ad4d69afd15
         only-arches:
           - aarch64
         x-checker-data:
