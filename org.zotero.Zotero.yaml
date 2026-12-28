@@ -25,23 +25,6 @@ cleanup:
   - /share/zotero/${FLATPAK_ID}.appdata.xml
   - /share/zotero/policies.json
 modules:
-  - name: dotconf
-    cleanup:
-      - '*'
-    sources:
-      - type: archive
-        url: https://github.com/williamh/dotconf/archive/refs/tags/v1.4.1.tar.gz
-        sha256: 5922c46cacf99b2ecc4853d28a2bda4a489292e73276e604bd9cba29dfca892d
-        x-checker-data:
-          type: json
-          url: https://api.github.com/repos/williamh/dotconf/tags
-          version-query: .[0].name | ltrimstr("v")
-          url-query: '"https://github.com/williamh/dotconf/archive/refs/tags/" + .[0].name
-            + ".tar.gz"'
-      - type: script
-        commands:
-          - autoreconf -fiv
-        dest-filename: autogen.sh
   - name: libspeechd
     config-opts:
       - --disable-python
@@ -70,6 +53,25 @@ modules:
       - /lib/speech-dispatcher
       - /share/sounds/speech-dispatcher
       - /share/speech-dispatcher
+    modules:
+      - name: dotconf
+        cleanup:
+          - '*'
+        sources:
+          - type: archive
+            url: https://github.com/williamh/dotconf/archive/refs/tags/v1.4.1.tar.gz
+            sha256: 5922c46cacf99b2ecc4853d28a2bda4a489292e73276e604bd9cba29dfca892d
+            x-checker-data:
+              type: json
+              url: https://api.github.com/repos/williamh/dotconf/tags
+              version-query: .[0].name | ltrimstr("v")
+              url-query: '"https://github.com/williamh/dotconf/archive/refs/tags/" + .[0].name
+                + ".tar.gz"'
+          - type: script
+            commands:
+              - autoreconf -fiv
+            dest-filename: autogen.sh
+
   - name: zotero
     buildsystem: simple
     sources:
