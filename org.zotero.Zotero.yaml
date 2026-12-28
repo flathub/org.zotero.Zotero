@@ -70,7 +70,6 @@ modules:
       - /lib/speech-dispatcher
       - /share/sounds/speech-dispatcher
       - /share/speech-dispatcher
-  - shared-modules/dbus-glib/dbus-glib.json
   - name: zotero
     buildsystem: simple
     sources:
