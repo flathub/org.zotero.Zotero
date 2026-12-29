@@ -3,6 +3,8 @@ runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 command: zotero
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
 rename-desktop-file: zotero.desktop
 finish-args:
   - --device=dri
@@ -24,6 +26,9 @@ finish-args:
 cleanup:
   - /share/zotero/${FLATPAK_ID}.appdata.xml
   - /share/zotero/policies.json
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+
 modules:
   - name: libspeechd
     config-opts:
@@ -71,6 +76,30 @@ modules:
             commands:
               - autoreconf -fiv
             dest-filename: autogen.sh
+
+  # required for the git function of better-biblatex extension
+  - name: git
+    make-args:
+      - NO_GETTEXT=1
+      - NO_PERL=1
+      - NO_PYTHON=1
+      - NO_TCLTK=1
+    make-install-args:
+      - INSTALL_SYMLINKS=1
+      - NO_GETTEXT=1
+      - NO_PERL=1
+      - NO_PYTHON=1
+      - NO_TCLTK=1
+    cleanup:
+      - /share
+    sources:
+      - type: archive
+        url: https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz
+        sha256: e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+        x-checker-data:
+          type: anitya
+          project-id: 5350
+          url-template: https://www.kernel.org/pub/software/scm/git/git-$version.tar.xz
 
   - name: zotero
     buildsystem: simple
