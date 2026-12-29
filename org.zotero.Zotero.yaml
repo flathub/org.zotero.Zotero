@@ -94,6 +94,7 @@ modules:
           url: https://www.zotero.org/download/client/dl?channel=release&platform=linux-arm64
           pattern: https://download.zotero.org/client/release/[0-9.]+/Zotero-([0-9.]+)_linux-arm64.tar.xz
           is-main-source: true
+          release-url-template: https://www.zotero.org/support/changelog
       - type: file
         path: org.zotero.Zotero.appdata.xml
       - type: file
