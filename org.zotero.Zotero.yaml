@@ -3,6 +3,8 @@ runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 command: zotero
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
 rename-desktop-file: zotero.desktop
 finish-args:
   - --device=dri
@@ -24,6 +26,9 @@ finish-args:
 cleanup:
   - /share/zotero/${FLATPAK_ID}.appdata.xml
   - /share/zotero/policies.json
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+
 modules:
   - name: libspeechd
     config-opts:
@@ -36,6 +41,13 @@ modules:
       - --with-ibmtts=no
       - --with-voxin=no
       - --without-oss
+    cleanup:
+      - /bin
+      - /etc
+      - /libexec
+      - /lib/speech-dispatcher
+      - /share/sounds/speech-dispatcher
+      - /share/speech-dispatcher
     sources:
       - type: archive
         url: https://github.com/brailcom/speechd/releases/download/0.12.1/speech-dispatcher-0.12.1.tar.gz
@@ -46,13 +58,6 @@ modules:
           version-query: .tag_name | ltrimstr("v")
           url-query: '"https://github.com/brailcom/speechd/releases/download/" + .tag_name
             + "/speech-dispatcher-" + (.tag_name | ltrimstr("v")) + ".tar.gz"'
-    cleanup:
-      - /bin
-      - /etc
-      - /libexec
-      - /lib/speech-dispatcher
-      - /share/sounds/speech-dispatcher
-      - /share/speech-dispatcher
     modules:
       - name: dotconf
         cleanup:
@@ -72,8 +77,57 @@ modules:
               - autoreconf -fiv
             dest-filename: autogen.sh
 
+  # required for the git function of better-biblatex extension
+  - name: git
+    make-args:
+      - NO_GETTEXT=1
+      - NO_PERL=1
+      - NO_PYTHON=1
+      - NO_TCLTK=1
+    make-install-args:
+      - INSTALL_SYMLINKS=1
+      - NO_GETTEXT=1
+      - NO_PERL=1
+      - NO_PYTHON=1
+      - NO_TCLTK=1
+    cleanup:
+      - /share
+    sources:
+      - type: archive
+        url: https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz
+        sha256: e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+        x-checker-data:
+          type: anitya
+          project-id: 5350
+          url-template: https://www.kernel.org/pub/software/scm/git/git-$version.tar.xz
+
   - name: zotero
     buildsystem: simple
+    build-commands:
+      - mkdir -p /app/{bin,share}
+      - cp -R . /app/share/zotero
+      - install -D icons/icon32.png /app/share/icons/hicolor/32x32/apps/${FLATPAK_ID}.png
+      - install -D icons/icon64.png /app/share/icons/hicolor/64x64/apps/${FLATPAK_ID}.png
+      - install -D icons/icon128.png /app/share/icons/hicolor/128x128/apps/${FLATPAK_ID}.png
+      - install -D 256x256.png /app/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
+      - install -D 512x512.png /app/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+      # - install -D icons/symbolic.svg /app/share/icons/hicolor/symbolic/apps/${FLATPAK_ID}.svg
+      - >-
+        desktop-file-install
+        --dir=/app/share/applications
+        --set-key=Categories --set-value='Office;Science'
+        --set-key=Keywords --set-value='bibliography;biblatex;bibtex;citing;literature'
+        --set-key=Exec --set-value='zotero -url %U'
+        --set-key=Icon --set-value=${FLATPAK_ID}
+        --add-mime-type=x-scheme-handler/zotero
+        zotero.desktop
+      - install -D ${FLATPAK_ID}.appdata.xml /app/share/appdata/${FLATPAK_ID}.appdata.xml
+      - ln -s /app/share/zotero/zotero /app/bin/zotero
+      # disable auto-updates
+      # https://support.mozilla.org/en-US/kb/customizing-firefox-using-policiesjson
+      # https://mozilla.github.io/policy-templates/#disableappupdate
+      - mkdir -p /app/share/zotero/distribution
+      - install -D policies.json /app/share/zotero/distribution/policies.json
     sources:
       - type: archive
         url: https://download.zotero.org/client/release/11.0.1/Zotero-11.0.1_linux-x86_64.tar.xz
@@ -104,28 +158,3 @@ modules:
         path: 256x256.png
       - type: file
         path: 512x512.png
-    build-commands:
-      - mkdir -p /app/{bin,share}
-      - cp -R . /app/share/zotero
-      - install -D icons/icon32.png /app/share/icons/hicolor/32x32/apps/${FLATPAK_ID}.png
-      - install -D icons/icon64.png /app/share/icons/hicolor/64x64/apps/${FLATPAK_ID}.png
-      - install -D icons/icon128.png /app/share/icons/hicolor/128x128/apps/${FLATPAK_ID}.png
-      - install -D 256x256.png /app/share/icons/hicolor/256x256/apps/${FLATPAK_ID}.png
-      - install -D 512x512.png /app/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
-      # - install -D icons/symbolic.svg /app/share/icons/hicolor/symbolic/apps/${FLATPAK_ID}.svg
-      - >-
-        desktop-file-install
-        --dir=/app/share/applications
-        --set-key=Categories --set-value='Office;Science'
-        --set-key=Keywords --set-value='bibliography;biblatex;bibtex;citing;literature'
-        --set-key=Exec --set-value='zotero -url %U'
-        --set-key=Icon --set-value=${FLATPAK_ID}
-        --add-mime-type=x-scheme-handler/zotero
-        zotero.desktop
-      - install -D ${FLATPAK_ID}.appdata.xml /app/share/appdata/${FLATPAK_ID}.appdata.xml
-      - ln -s /app/share/zotero/zotero /app/bin/zotero
-      # disable auto-updates
-      # https://support.mozilla.org/en-US/kb/customizing-firefox-using-policiesjson
-      # https://mozilla.github.io/policy-templates/#disableappupdate
-      - mkdir -p /app/share/zotero/distribution
-      - install -D policies.json /app/share/zotero/distribution/policies.json
